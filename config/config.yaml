@@ -1,0 +1,49 @@
+# xray-specs CSI Pipeline Configuration
+
+capture:
+  interface: wlan0          # nexmon_csi monitor interface on RPi
+  channel: 6                # WiFi channel to monitor (1, 6, 11 for 2.4GHz; 36-165 for 5GHz)
+  bandwidth: 20             # MHz — 20 or 40 for nexmon on BCM43455c0
+  sample_rate: 1000         # target CSI packets/sec
+  pcap_output: /tmp/csi_capture.pcap   # live capture file
+  stream_port: 5500         # UDP port nexmon sends CSI packets to
+
+antennas:
+  # Physical positions of each RPi antenna in meters (x, y, z)
+  # Calibrate these to your room coordinate system
+  count: 3
+  positions:
+    - [0.0, 0.0, 1.2]       # RPi-1: room origin, mounted at 1.2m height
+    - [3.0, 0.0, 1.2]       # RPi-2: 3m along x-axis
+    - [1.5, 3.0, 1.2]       # RPi-3: 3m along y-axis (triangle formation)
+  hosts:
+    - "192.168.1.101"       # RPi-1 IP
+    - "192.168.1.102"       # RPi-2 IP
+    - "192.168.1.103"       # RPi-3 IP
+  ssh_user: pi
+
+preprocessing:
+  subcarriers: 256          # nexmon BCM43455c0 @20MHz gives 256 subcarriers
+  window_size: 100          # frames per inference window (100ms @ 1kHz)
+  window_stride: 33         # frames to advance per window (30 Hz output rate)
+  hampel_window: 5          # Hampel filter window size (frames)
+  hampel_threshold: 3.0     # Hampel filter sigma threshold
+  lowpass_cutoff: 50.0      # Hz — lowpass filter cutoff frequency
+  phase_sanitize: true      # remove hardware clock phase offsets
+
+streaming:
+  host: "0.0.0.0"
+  port: 9001                # WebSocket port — Quest 2 Unity app connects here
+  protocol: websocket       # websocket | udp
+  output_format: json       # json | msgpack | numpy
+  fps: 30                   # target output frames per second
+
+inference:
+  enabled: false            # set true once model is integrated
+  model_path: null          # path to ONNX encoder model
+  embedding_dim: 512
+  ruvector_url: "http://localhost:7070"   # RuVector REST API
+
+logging:
+  level: INFO               # DEBUG | INFO | WARNING | ERROR
+  log_file: /tmp/xray-specs.log
