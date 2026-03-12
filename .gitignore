@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test/coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and runtime files
+*.log
+/tmp/
+
+# CSI capture data (can be large; store separately)
+*.pcap
+*.csidat
+
+# ONNX model weights (large binaries; store in LFS or separately)
+*.onnx
+*.pt
+*.pth
+*.gguf
+
+# RuVector database files
+*.rvf
+*.rvdb
+
+# Secrets / environment
+.env
+*.env
+config/local.yaml
+
+# Unity build artifacts (when Unity project is added)
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/[Ll]ogs/
+/unity/[Uu]ser[Ss]ettings/
+/unity/*.pidb.meta
+/unity/*.suo
+/unity/*.userprefs
+/unity/*.csproj
+/unity/*.sln
