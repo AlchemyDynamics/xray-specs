@@ -51,9 +51,14 @@ logger = logging.getLogger(__name__)
 
 try:
     import websockets
-    from websockets.server import WebSocketServerProtocol
 except ImportError:
     raise ImportError("Install websockets: pip install websockets>=12.0")
+
+try:
+    # Legacy protocol class (typing only) — removed in websockets >= 14.
+    from websockets.server import WebSocketServerProtocol
+except ImportError:
+    WebSocketServerProtocol = object  # type: ignore[assignment,misc]
 
 
 # ---------------------------------------------------------------------------
@@ -293,9 +298,21 @@ class StreamOrchestrator:
         self.inference = inference
         self._window_queue: asyncio.Queue = asyncio.Queue(maxsize=10)
         self._running = False
+        # asyncio.Queue is not thread-safe; remember the event loop so the
+        # capture thread can hand windows over via call_soon_threadsafe.
+        try:
+            self._loop = asyncio.get_running_loop()
+        except RuntimeError:
+            self._loop = None
 
     def enqueue_window(self, csi_window: np.ndarray, timestamp: float):
         """Called from capture thread to submit a CSI window."""
+        if self._loop is not None:
+            self._loop.call_soon_threadsafe(self._put_window, csi_window, timestamp)
+        else:
+            self._put_window(csi_window, timestamp)
+
+    def _put_window(self, csi_window: np.ndarray, timestamp: float):
         try:
             self._window_queue.put_nowait((csi_window, timestamp))
         except asyncio.QueueFull:

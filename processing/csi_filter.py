@@ -88,7 +88,9 @@ def hampel_filter_frame(series: np.ndarray, window: int = 5, sigma: float = 3.0)
         neighborhood = series[lo:hi]
         med = np.median(neighborhood)
         mad = k * np.median(np.abs(neighborhood - med))
-        if mad > 0 and np.abs(series[i] - med) > sigma * mad:
+        # Note: when MAD == 0 (constant neighborhood) any deviation from the
+        # median is an impulse — matches MATLAB hampel() behavior.
+        if np.abs(series[i] - med) > sigma * mad:
             out[i] = med
 
     return out
@@ -181,7 +183,9 @@ def normalize_amplitude(csi_window: np.ndarray, eps: float = 1e-8) -> np.ndarray
         mean = amp.mean()
         std = amp.std()
         scale = std if std > eps else eps
-        out[s] = (csi_window[s] / (mean + eps)) / scale
+        # Standardize amplitude (zero-mean, unit-variance), keep phase.
+        norm_amp = (amp - mean) / scale
+        out[s] = norm_amp * np.exp(1j * np.angle(csi_window[s]))
 
     return out
 

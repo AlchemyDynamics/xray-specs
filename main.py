@@ -155,7 +155,7 @@ async def async_main(args):
         hampel_window=cfg["preprocessing"]["hampel_window"],
         hampel_threshold=cfg["preprocessing"]["hampel_threshold"],
         lowpass_cutoff=cfg["preprocessing"]["lowpass_cutoff"],
-        sample_rate=cfg["preprocessing"]["sample_rate"],
+        sample_rate=cfg["capture"]["sample_rate"],
     )
 
     win_cfg = WindowConfig(

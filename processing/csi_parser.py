@@ -199,7 +199,7 @@ class PcapCSIReader:
         except ImportError:
             raise ImportError("Install csiread: pip install csiread")
 
-        csi_data = csiread.Nexmon(self.pcap_path, chip="4358", bw=80)
+        csi_data = csiread.Nexmon(self.pcap_path, chip="43455c0", bw=20)
         csi_data.read()
 
         for i in range(len(csi_data.csi)):
